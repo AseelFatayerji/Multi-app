@@ -4,7 +4,7 @@ import { Draggable } from "../Components/item";
 import { Board } from "../Components/board";
 import Navbar from "../Components/navbar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
+import { faAdd, faCheckCircle, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 function Todo() {
   const [items, setItems] = useState(
@@ -59,15 +59,21 @@ function Todo() {
     const updatedItems = [...items, newItem];
     setItems(updatedItems);
   };
+  const removeItem = (id) => {
+    console.log("Removing", id);
+    const updatedItems = items.filter((item) => item.id !== id);
+    setItems(updatedItems);
+    localStorage.setItem("items", JSON.stringify(updatedItems));
+  };
 
-  function handleDragEnd({ active, over }) {
+  const handleDragEnd = ({ active, over }) => {
     if (over) {
       const updatedItems = items.map((item) =>
         item.id === active.id ? { ...item, parent: over.id } : item
       );
       setItems(updatedItems);
     }
-  }
+  };
 
   return (
     <div className="bg-indigo-200">
@@ -131,9 +137,23 @@ function Todo() {
                       {items
                         .filter((item) => item.parent === board)
                         .map((item) => (
-                          <Draggable key={item.id} id={item.id}>
-                            {item.content}
-                          </Draggable>
+                          <div key={item.id} className="flex justify-between  border-b-2 border-neutral-300  ">
+                            <Draggable id={item.id}>
+                              {item.content}
+                            </Draggable>
+                            <div className="w-fit h-fit">
+                              <button
+                                onClick={() => {
+                                  removeItem(item.id);
+                                }}
+                              >
+                                <FontAwesomeIcon
+                                  icon={faCheckCircle}
+                                  className="text-gray-500 hover:text-lime-500"
+                                />
+                              </button>
+                            </div>
+                          </div>
                         ))}
                     </Board>
                   </div>
