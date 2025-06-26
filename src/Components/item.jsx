@@ -11,7 +11,7 @@ export function Draggable(props) {
   };
 
   return (
-    <button ref={setNodeRef} style={style} {...listeners} {...attributes}>
+    <button ref={setNodeRef} style={style} {...listeners} {...attributes} className="text-left border-b-2 border-neutral-300">
       {props.children}
     </button>
   );

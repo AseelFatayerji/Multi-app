@@ -1,8 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { DndContext } from "@dnd-kit/core";
 import { Draggable } from "../Components/item";
 import { Board } from "../Components/board";
-
 import Navbar from "../Components/navbar";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faAdd, faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -18,14 +17,18 @@ function Todo() {
       ? JSON.parse(localStorage.getItem("boards"))
       : []
   );
-  const [parent, setParent] = useState(null);
+
   const [boardName, setBoardName] = useState(
     localStorage.getItem("boardName")
       ? JSON.parse(localStorage.getItem("boardName"))
       : []
   );
   const [title, setTitle] = useState("");
-  const draggable = <Draggable id="draggable">Go ahead, drag me.</Draggable>;
+
+  useEffect(() => {
+    localStorage.setItem("items", JSON.stringify(items));
+  }, [items]);
+
   const addBoard = () => {
     const newBoard = `board${boards.length + 1}`;
     setBoardName([...boardName, title]);
@@ -33,29 +36,58 @@ function Todo() {
     localStorage.setItem("boards", JSON.stringify([...boards, newBoard]));
     localStorage.setItem("boardName", JSON.stringify([...boardName, title]));
   };
+
   const removeBoard = (index) => {
+    const boardId = boards[index];
     const newBoard = boards.filter((_, i) => i !== index);
     const newTitles = boardName.filter((_, i) => i !== index);
+    const newItems = items.filter((item) => item.parent !== boardId);
     setBoardName(newTitles);
     setBoards(newBoard);
+    setItems(newItems);
     localStorage.setItem("boards", JSON.stringify(newBoard));
     localStorage.setItem("boardName", JSON.stringify(newTitles));
+    localStorage.setItem("items", JSON.stringify(newItems));
   };
-  function handleDragEnd({ over }) {
-    setParent(over ? over.id : null);
+
+  const addItem = () => {
+    const newItem = {
+      id: `item${items.length + 1}`,
+      content: `Task ${items.length + 1}`,
+      parent: null,
+    };
+    const updatedItems = [...items, newItem];
+    setItems(updatedItems);
+  };
+
+  function handleDragEnd({ active, over }) {
+    if (over) {
+      const updatedItems = items.map((item) =>
+        item.id === active.id ? { ...item, parent: over.id } : item
+      );
+      setItems(updatedItems);
+    }
   }
+
   return (
     <div className="bg-indigo-200">
       <Navbar />
       <div className="flex pt-24 pb-10 gap-10 px-20 h-screen font-mono">
         <DndContext onDragEnd={handleDragEnd}>
           <div className="bg-white p-10 rounded-lg ">
-            <input
-              type="button"
-              placeholder="Add a new task"
-              className="border border-gray-300 rounded-lg p-2 mb-2 w-full"
-            />
-            {!parent ? draggable : null}
+            <button
+              onClick={addItem}
+              className="rounded-lg bg-indigo-500 text-white py-2 px-3 mb-2 w-full"
+            >
+              Add Draggable Item
+            </button>
+            {items
+              .filter((item) => !item.parent)
+              .map((item) => (
+                <Draggable key={item.id} id={item.id}>
+                  {item.content}
+                </Draggable>
+              ))}
           </div>
           <div className="bg-white p-6 rounded-lg w-full">
             <div className="flex justify-left gap-5 items-center mb-2">
@@ -84,17 +116,25 @@ function Todo() {
                   key={index}
                   className="w-1/4 border-2 border-gray-300 rounded-lg"
                 >
-                  <div className="bg-neutral-200 border-b-2 text-slate-800 text-center p-2 rounded-t-lg flex justify-between">
-                    {boardName[index]}
-                    <FontAwesomeIcon
-                      className="hover:text-red-700 cursor-pointer"
-                      icon={faTrash}
-                      onClick={() => removeBoard(index)}
-                    />
+                  <div className="bg-neutral-200 border-b-2 text-slate-800 text-center align-text-bottom p-2 rounded-t-lg flex text-lg">
+                    <div className="w-full"> {boardName[index]}</div>
+                    <div className="w-fit h-fit">
+                      <FontAwesomeIcon
+                        className="hover:text-red-700 cursor-pointer"
+                        icon={faTrash}
+                        onClick={() => removeBoard(index)}
+                      />
+                    </div>
                   </div>
-                  <div className="bg-white p-4 rounded-b-lg">
-                    <Board id={`board${index + 1}`}>
-                      {parent === `board${index + 1}` ? draggable : "Drop here"}
+                  <div className="bg-white rounded-b-lg">
+                    <Board id={board}>
+                      {items
+                        .filter((item) => item.parent === board)
+                        .map((item) => (
+                          <Draggable key={item.id} id={item.id}>
+                            {item.content}
+                          </Draggable>
+                        ))}
                     </Board>
                   </div>
                 </div>
