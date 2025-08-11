@@ -199,7 +199,7 @@ function Weather() {
   }, [day, setDayDate]);
   return (
     <div
-      className={`text-white justify-center items-center w-screen min-h-screen ${bg}`}
+      className={`text-white justify-center items-center w-full min-h-screen ${bg}`}
     >
       <Navbar />
       <div
@@ -259,12 +259,12 @@ function Weather() {
             </div>
           </div>
         </div>
-        <div className="flex mt-10 ml-10 items-center">
+        <div className="flex mt-10 ml-10 mb-10 items-center">
           <FontAwesomeIcon className={`weather  ${animate}`} icon={icon} />
         </div>
       </div>
 
-      <div className="sm:px-8 md:px-20 lg:px-24 pt-10">
+      <div className="sm:px-8 md:px-20 lg:px-24">
         <div className="w-full h-[100px] sm:h-[150px] md:h-[240px]">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={hrs}>
