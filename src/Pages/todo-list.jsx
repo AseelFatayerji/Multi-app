@@ -83,9 +83,9 @@ function Todo() {
           <div className="bg-white p-10 rounded-lg ">
             <button
               onClick={addItem}
-              className="rounded-lg bg-indigo-500 text-white py-2 px-3 mb-2 w-full"
+              className="rounded-lg bg-indigo-500 text-white py-2 px-3 mb-2 w-full text-nowrap"
             >
-              Add Draggable Item
+              Create Task
             </button>
             {items
               .filter((item) => !item.parent)
