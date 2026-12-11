@@ -16,31 +16,31 @@ function Navbar() {
     }
   }, []);
   return (
-    <div className=" fixed z-10 shadow-[0px_3px_3px_4px_rgba(0,0,0,0.5)] rounded-r-lg backdrop-blur-sm bg-white/50 flex items-center justify-end p-2">
+    <div className=" fixed z-10 shadow-[0px_3px_3px_4px_rgba(0,0,0,0.5)] rounded-r-lg backdrop-blur-sm flex items-center justify-end p-2">
       <header className="">
         <nav className="flex items-center justify-center gap-2">
-          <img src={image} className="w-14 h-14" alt="logo"/>
+          <img src={image} className="w-14 h-14 bg-white rounded-lg" alt="logo"/>
           <Link
             to="/"
-            className={select === 0 ? "selected" : ""}
+            className={`text-black ${select === 0 ? "selected" : ""}`}
             onClick={() => setSelect(0)}
           >
             Weather
           </Link>
           <Link
             to="/Todo"
-            className={select === 1 ? "selected" : ""}
+            className={`text-black ${select === 1 ? "selected" : ""}`}
             onClick={() => setSelect(1)}
           >
             Todo List
           </Link>
-          <Link
+          {/* <Link
             to="/Calculator"
-            className={select === 2 ? "selected" : ""}
+            className={`text-black ${select === 2 ? "selected" : ""}`}
             onClick={() => setSelect(2)}
           >
             Calculator
-          </Link>
+          </Link> */}
         </nav>
       </header>
     </div>
